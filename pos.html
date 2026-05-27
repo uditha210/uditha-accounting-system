@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>POS System</title>
+
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Arial,sans-serif;
+}
+
+body{
+display:flex;
+background:#f5f7fb;
+}
+
+.left{
+width:65%;
+padding:20px;
+}
+
+.box{
+background:white;
+padding:20px;
+border-radius:15px;
+}
+
+.receipt{
+width:35%;
+background:white;
+height:100vh;
+padding:20px;
+overflow:auto;
+border-left:1px solid #ddd;
+}
+
+input,select{
+width:100%;
+padding:12px;
+margin:10px 0;
+border:none;
+background:#f1f3f7;
+border-radius:10px;
+}
+
+button{
+padding:12px 20px;
+border:none;
+border-radius:10px;
+cursor:pointer;
+margin-right:8px;
+margin-top:10px;
+color:white;
+}
+
+.addBtn{background:#2563eb;}
+.printBtn{background:#10b981;}
+.nextBtn{background:orange;}
+.clearBtn{background:red;}
+
+.line{
+display:flex;
+justify-content:space-between;
+margin:10px 0;
+}
+
+.total{
+font-size:22px;
+font-weight:bold;
+margin-top:15px;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="left">
+
+<div class="box">
+
+<h2>Point Of Sale</h2>
+
+<input
+id="scan"
+placeholder="Scan Barcode / Item Code / Name"
+onkeypress="findProduct(event)">
+
+<input
+id="item"
+placeholder="Item Name">
+
+<input
+id="price"
+placeholder="Sell Price">
+
+<input
+id="qty"
+placeholder="Quantity">
+
+<select id="payment">
+<option>Cash</option>
+<option>Card</option>
+<option>Credit</option>
+<option>Cheque</option>
+</select>
+
+<input
+id="paid"
+type="number"
+placeholder="Customer Paid Amount">
+
+<button
+class="addBtn"
+onclick="addItem()">
+
+Add Item
+
+</button>
+
+<button
+onclick="calculateChange()">
+
+Calculate
+
+</button>
+
+</div>
+
+</div>
+
+
+
+<div class="receipt">
+
+<div id="printArea">
+
+<div style="text-align:center">
+
+<img
+id="receiptLogo"
+width="80">
+
+<h2 id="receiptCompany">
+
+UDITHA ENTERPRISE
+
+</h2>
+
+<p id="receiptAddress">
+
+Main Street
+
+</p>
+
+<p id="receiptPhone">
+
+0771234567
+
+</p>
+
+<hr>
+
+<h3>SALES RECEIPT</h3>
+
+Invoice:
+<span id="invoice">
+INV001
+</span>
+
+<br><br>
+
+<span id="date"></span>
+
+<hr>
+
+</div>
+
+<div id="receiptItems"></div>
+
+<hr>
+
+<div id="paymentDetails"></div>
+
+<div class="total">
+
+Total:
+Rs.<span id="total">0</span>
+
+</div>
+
+</div>
+
+
+<button
+class="printBtn"
+onclick="printReceipt()">
+
+Print
+
+</button>
+
+
+<button
+class="nextBtn"
+onclick="newReceipt()">
+
+Next
+
+</button>
+
+
+<button
+class="clearBtn"
+onclick="clearReceipt()">
+
+Clear
+
+</button>
+
+</div>
+
+
+
+<script>
+window.onload=function(){
+
+let company=
+localStorage.getItem("company");
+
+let address=
+localStorage.getItem("address");
+
+let phone=
+localStorage.getItem("phone");
+
+let logo=
+localStorage.getItem("companyLogo");
+
+
+if(company){
+
+document
+.getElementById("receiptCompany")
+.innerHTML=company;
+
+}
+
+if(address){
+
+document
+.getElementById("receiptAddress")
+.innerHTML=address;
+
+}
+
+if(phone){
+
+document
+.getElementById("receiptPhone")
+.innerHTML=phone;
+
+}
+
+if(logo){
+
+document
+.getElementById("receiptLogo")
+.src=logo;
+
+}
+
+};
+
+let total=0;
+let invoiceNo=1;
+
+document.getElementById("date")
+.innerHTML=
+new Date().toLocaleString();
+
+let products=[
+
+{
+barcode:"8901234567890",
+code:"P001",
+name:"Coca Cola",
+price:60
+},
+
+{
+barcode:"8901234567891",
+code:"P002",
+name:"Milk",
+price:70
+},
+
+{
+barcode:"8901234567892",
+code:"P003",
+name:"Bread",
+price:35
+}
+
+];
+
+
+function findProduct(e){
+
+if(e.key==="Enter"){
+
+let value=
+document
+.getElementById("scan")
+.value
+.toLowerCase();
+
+let item=
+products.find(p=>
+
+p.barcode===value ||
+
+p.code.toLowerCase()===value ||
+
+p.name.toLowerCase()===value
+
+);
+
+if(item){
+
+document
+.getElementById("item")
+.value=item.name;
+
+document
+.getElementById("price")
+.value=item.price;
+
+document
+.getElementById("qty")
+.focus();
+
+}
+
+}
+
+}
+
+
+function addItem(){
+
+let item=
+document.getElementById("item").value;
+
+let price=
+parseFloat(
+document.getElementById("price").value
+);
+
+let qty=
+parseInt(
+document.getElementById("qty").value
+);
+
+if(!item||!price||!qty){
+
+alert("Fill all fields");
+return;
+
+}
+
+let subtotal=
+price*qty;
+
+total+=subtotal;
+
+document
+.getElementById("receiptItems")
+.innerHTML+=`
+
+<div class="line">
+
+<span>
+${item} x ${qty}
+</span>
+
+<span>
+Rs.${subtotal}
+</span>
+
+</div>
+
+`;
+
+document
+.getElementById("total")
+.innerText=total;
+
+document.getElementById("item").value="";
+document.getElementById("price").value="";
+document.getElementById("qty").value="";
+
+}
+
+
+function calculateChange(){
+
+let paid=
+parseFloat(
+document.getElementById("paid").value
+)||0;
+
+let payment=
+document.getElementById("payment").value;
+
+let balance=
+paid-total;
+
+document
+.getElementById("paymentDetails")
+.innerHTML=`
+
+<hr>
+
+<div class="line">
+<span>Payment</span>
+<span>${payment}</span>
+</div>
+
+<div class="line">
+<span>Paid</span>
+<span>Rs.${paid}</span>
+</div>
+
+<div class="line">
+<span>Change</span>
+<span>Rs.${balance}</span>
+</div>
+
+`;
+
+}
+
+
+function clearReceipt(){
+
+document
+.getElementById("receiptItems")
+.innerHTML="";
+
+document
+.getElementById("paymentDetails")
+.innerHTML="";
+
+document
+.getElementById("total")
+.innerText=0;
+
+total=0;
+
+}
+
+
+function newReceipt(){
+
+clearReceipt();
+
+invoiceNo++;
+
+document
+.getElementById("invoice")
+.innerHTML=
+"INV00"+invoiceNo;
+
+}
+
+
+function printReceipt(){
+
+let data=
+document
+.getElementById("printArea")
+.innerHTML;
+
+let w=
+window.open();
+
+w.document.write(data);
+
+w.print();
+
+}
+
+</script>
+
+</body>
+</html>

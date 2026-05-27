@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Suppliers</title>
+
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Arial,sans-serif;
+}
+
+body{
+display:flex;
+background:#f6f8fc;
+}
+
+/* SIDEBAR */
+
+.sidebar{
+width:230px;
+height:100vh;
+background:white;
+border-right:1px solid #ddd;
+padding:20px;
+position:fixed;
+left:0;
+top:0;
+}
+
+.logo{
+font-size:28px;
+font-weight:bold;
+color:#2563eb;
+margin-bottom:30px;
+}
+
+.menu a{
+display:block;
+padding:14px;
+margin-bottom:10px;
+text-decoration:none;
+color:#555;
+border-radius:10px;
+}
+
+.menu a:hover{
+background:#edf2ff;
+color:#2563eb;
+}
+
+.active{
+background:#dbeafe;
+color:#2563eb!important;
+}
+
+/* MAIN */
+
+.main{
+margin-left:230px;
+width:100%;
+padding:20px;
+}
+
+.formbox{
+background:white;
+padding:20px;
+border-radius:15px;
+display:grid;
+grid-template-columns:repeat(6,1fr);
+gap:12px;
+margin-bottom:20px;
+}
+
+.formbox input{
+padding:12px;
+border:none;
+background:#f1f3f7;
+border-radius:10px;
+}
+
+button{
+background:#2563eb;
+color:white;
+padding:12px;
+border:none;
+border-radius:10px;
+cursor:pointer;
+}
+
+.tablebox{
+background:white;
+padding:20px;
+border-radius:15px;
+}
+
+table{
+width:100%;
+border-collapse:collapse;
+}
+
+th,td{
+padding:15px;
+border-bottom:1px solid #eee;
+text-align:left;
+}
+
+.delete{
+color:red;
+cursor:pointer;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="sidebar">
+
+<div class="logo">
+AccounTech
+</div>
+
+<div class="menu">
+
+<a href="dashboard.html">
+<i class="fa fa-home"></i>
+Dashboard
+</a>
+
+<a href="products.html">
+<i class="fa fa-box"></i>
+Products
+</a>
+
+<a href="customers.html">
+<i class="fa fa-users"></i>
+Customers
+</a>
+
+<a href="suppliers.html" class="active">
+<i class="fa fa-truck"></i>
+Suppliers
+</a>
+
+<a href="pos.html">
+<i class="fa fa-cart-shopping"></i>
+POS / Sales
+</a>
+
+</div>
+
+</div>
+
+
+<div class="main">
+
+<h1>Suppliers</h1>
+
+<br>
+
+<div class="formbox">
+
+<input id="sid" placeholder="Supplier ID">
+
+<input id="sname" placeholder="Supplier Name">
+
+<input id="phone" placeholder="Phone">
+
+<input id="company" placeholder="Company">
+
+<input id="address" placeholder="Address">
+
+<button onclick="addSupplier()">
+Add
+</button>
+
+</div>
+
+
+<div class="tablebox">
+
+<table id="supplierTable">
+
+<tr>
+<th>ID</th>
+<th>Name</th>
+<th>Phone</th>
+<th>Company</th>
+<th>Address</th>
+<th>Action</th>
+</tr>
+
+</table>
+
+</div>
+
+</div>
+
+
+<script>
+
+function addSupplier(){
+
+let id=
+document.getElementById("sid").value;
+
+let name=
+document.getElementById("sname").value;
+
+let phone=
+document.getElementById("phone").value;
+
+let company=
+document.getElementById("company").value;
+
+let address=
+document.getElementById("address").value;
+
+if(id==""||name==""){
+alert("Fill required fields");
+return;
+}
+
+let table=
+document.getElementById("supplierTable");
+
+let row=
+table.insertRow();
+
+row.innerHTML=`
+
+<td>${id}</td>
+<td>${name}</td>
+<td>${phone}</td>
+<td>${company}</td>
+<td>${address}</td>
+<td class='delete'>Delete</td>
+
+`;
+
+document.getElementById("sid").value="";
+document.getElementById("sname").value="";
+document.getElementById("phone").value="";
+document.getElementById("company").value="";
+document.getElementById("address").value="";
+
+}
+
+</script>
+
+</body>
+</html>

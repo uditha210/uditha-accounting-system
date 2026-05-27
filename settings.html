@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Settings</title>
+
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Arial,sans-serif;
+}
+
+body{
+background:#f5f7fb;
+padding:30px;
+transition:.3s;
+}
+
+.dark{
+background:#111827;
+color:white;
+}
+
+.container{
+max-width:1000px;
+margin:auto;
+}
+
+.box{
+background:white;
+padding:25px;
+border-radius:16px;
+margin-bottom:20px;
+box-shadow:0 2px 10px rgba(0,0,0,.06);
+}
+
+.dark .box{
+background:#1f2937;
+}
+
+h1{
+margin-bottom:20px;
+}
+
+.logoArea{
+text-align:center;
+}
+
+.logo{
+width:120px;
+height:120px;
+border-radius:50%;
+object-fit:cover;
+border:2px solid #ddd;
+margin-bottom:10px;
+}
+
+input,select{
+width:100%;
+padding:12px;
+margin-top:10px;
+border:none;
+background:#f1f3f7;
+border-radius:10px;
+}
+
+.dark input,
+.dark select{
+background:#374151;
+color:white;
+}
+
+button{
+padding:12px 20px;
+border:none;
+border-radius:10px;
+background:#2563eb;
+color:white;
+cursor:pointer;
+margin-top:15px;
+}
+
+.role{
+display:flex;
+gap:10px;
+margin-top:10px;
+}
+
+.role div{
+padding:12px;
+background:#eef2ff;
+border-radius:10px;
+}
+
+.dark .role div{
+background:#374151;
+}
+
+</style>
+</head>
+
+<body id="body">
+
+<div class="container">
+
+<h1>
+<i class="fa fa-gear"></i>
+Settings
+</h1>
+
+
+<div class="box">
+
+<div class="logoArea">
+
+<img
+id="logoPreview"
+class="logo"
+src="https://via.placeholder.com/120">
+
+<h3>Company Logo</h3>
+
+<input
+type="file"
+onchange="changeLogo(event)">
+
+</div>
+
+</div>
+
+<a href="backup.html">
+<i class="fa fa-database"></i>
+Backup
+</a>
+
+<div class="box">
+
+<h3>Company Details</h3>
+
+<input
+id="company"
+placeholder="Company Name">
+
+<input
+id="address"
+placeholder="Company Address">
+
+<input
+id="phone"
+placeholder="Phone Number">
+
+<button onclick="saveCompany()">
+
+Update Details
+
+</button>
+
+</div>
+
+
+
+<div class="box">
+
+<h3>Add Users</h3>
+
+<input
+id="username"
+placeholder="User Name">
+
+<input
+id="password"
+type="password"
+placeholder="Password">
+
+<select id="role">
+
+<option>Admin</option>
+
+<option>Cashier</option>
+
+</select>
+
+<button onclick="addUser()">
+
+Add User
+
+</button>
+
+<br><br>
+
+<table width="100%">
+
+<tr>
+<th>User</th>
+<th>Role</th>
+</tr>
+
+<tbody id="userList">
+
+</tbody>
+
+</table>
+
+</div>
+
+
+
+<div class="box">
+
+<h3>Theme</h3>
+
+<select onchange="changeTheme(this.value)">
+
+<option value="light">
+White Theme
+</option>
+
+<option value="dark">
+Black Theme
+</option>
+
+</select>
+
+</div>
+
+</div>
+
+
+<script>
+
+window.onload=function(){
+
+document
+.getElementById("company")
+.value=
+localStorage.getItem("company")||"";
+
+document
+.getElementById("address")
+.value=
+localStorage.getItem("address")||"";
+
+document
+.getElementById("phone")
+.value=
+localStorage.getItem("phone")||"";
+
+
+let savedLogo=
+localStorage.getItem("companyLogo");
+
+if(savedLogo){
+
+document
+.getElementById("logoPreview")
+.src=savedLogo;
+
+}
+
+};
+
+loadUsers();
+
+function addUser(){
+
+let username=
+document
+.getElementById("username")
+.value;
+
+let password=
+document
+.getElementById("password")
+.value;
+
+let role=
+document
+.getElementById("role")
+.value;
+
+if(!username || !password){
+
+alert("Fill all fields");
+return;
+
+}
+
+let users=
+JSON.parse(
+localStorage.getItem("users")
+)||[];
+
+
+users.push({
+
+username:username,
+password:password,
+role:role
+
+});
+
+
+localStorage.setItem(
+"users",
+JSON.stringify(users)
+);
+
+document
+.getElementById("username")
+.value="";
+
+document
+.getElementById("password")
+.value="";
+
+loadUsers();
+
+alert("User Added");
+
+}
+
+
+function loadUsers(){
+
+let users=
+JSON.parse(
+localStorage.getItem("users")
+)||[];
+
+
+let html="";
+
+users.forEach(user=>{
+
+html+=`
+
+<tr>
+
+<td>
+${user.username}
+</td>
+
+<td>
+${user.role}
+</td>
+
+</tr>
+
+`;
+
+});
+
+document
+.getElementById("userList")
+.innerHTML=html;
+
+}
+
+
+
+/* Load saved logo when page opens */
+
+window.onload=function(){
+
+let savedLogo=
+localStorage.getItem("companyLogo");
+
+if(savedLogo){
+
+document
+.getElementById("logoPreview")
+.src=savedLogo;
+
+}
+
+};
+
+
+
+function changeLogo(e){
+
+let file=
+e.target.files[0];
+
+if(file){
+
+let reader=
+new FileReader();
+
+reader.onload=function(a){
+
+let logo=
+a.target.result;
+
+
+/* show logo */
+
+document
+.getElementById("logoPreview")
+.src=logo;
+
+
+/* save logo */
+
+localStorage.setItem(
+"companyLogo",
+logo
+);
+
+alert("Logo Saved");
+
+};
+
+reader.readAsDataURL(file);
+
+}
+
+}
+
+
+
+function saveCompany(){
+
+let company=
+document.getElementById("company").value;
+
+let address=
+document.getElementById("address").value;
+
+let phone=
+document.getElementById("phone").value;
+
+
+/* save */
+
+localStorage.setItem(
+"company",
+company
+);
+
+localStorage.setItem(
+"address",
+address
+);
+
+localStorage.setItem(
+"phone",
+phone
+);
+
+alert("Company Details Updated");
+
+}
+
+
+function changeTheme(value){
+
+if(value=="dark"){
+
+document
+.getElementById("body")
+.classList.add("dark");
+
+}else{
+
+document
+.getElementById("body")
+.classList.remove("dark");
+
+}
+
+}
+
+</script>
+
+</body>
+</html>

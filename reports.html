@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+<meta charset="UTF-8">
+<title>Reports</title>
+
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Arial;
+}
+
+body{
+display:flex;
+background:#f5f7fb;
+}
+
+.sidebar{
+width:230px;
+height:100vh;
+background:white;
+position:fixed;
+padding:20px;
+border-right:1px solid #ddd;
+}
+
+.logo{
+font-size:28px;
+font-weight:bold;
+color:#2563eb;
+margin-bottom:30px;
+}
+
+.sidebar a{
+display:block;
+padding:15px;
+margin-bottom:8px;
+text-decoration:none;
+color:#555;
+border-radius:10px;
+}
+
+.sidebar a:hover{
+background:#edf2ff;
+}
+
+.active{
+background:#dbeafe;
+color:#2563eb!important;
+}
+
+.main{
+margin-left:230px;
+padding:20px;
+width:100%;
+}
+
+.cards{
+display:grid;
+grid-template-columns:repeat(3,1fr);
+gap:20px;
+margin-bottom:25px;
+}
+
+.card{
+background:white;
+padding:20px;
+border-radius:15px;
+}
+
+.card h2{
+margin-top:10px;
+color:#2563eb;
+}
+
+.box{
+background:white;
+padding:20px;
+border-radius:15px;
+margin-bottom:20px;
+}
+
+table{
+width:100%;
+border-collapse:collapse;
+margin-top:15px;
+}
+
+th,td{
+padding:12px;
+border-bottom:1px solid #ddd;
+text-align:left;
+}
+
+.deleteBtn{
+background:red;
+color:white;
+border:none;
+padding:8px;
+border-radius:8px;
+cursor:pointer;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="sidebar">
+
+<div class="logo">
+AccounTech
+</div>
+
+<a href="dashboard.html">
+<i class="fa fa-home"></i>
+Dashboard
+</a>
+
+<a href="reports.html" class="active">
+<i class="fa fa-chart-line"></i>
+Reports
+</a>
+
+</div>
+
+
+<div class="main">
+
+<h1>Business Reports</h1>
+
+<br>
+
+<div class="cards">
+
+<div class="card">
+Daily Sales
+<h2 id="dailySale">Rs.0</h2>
+</div>
+
+<div class="card">
+Monthly Sales
+<h2 id="monthSale">Rs.0</h2>
+</div>
+
+<div class="card">
+Total Sales
+<h2 id="totalSale">Rs.0</h2>
+</div>
+
+</div>
+
+
+
+<div class="box">
+
+<h2>Sales History</h2>
+
+<table>
+
+<thead>
+
+<tr>
+
+<th>Invoice</th>
+<th>Customer</th>
+<th>Total</th>
+<th>Date</th>
+<th>Action</th>
+
+</tr>
+
+</thead>
+
+<tbody id="saleHistory">
+
+</tbody>
+
+</table>
+
+</div>
+
+
+
+<div class="box">
+
+<h2>Stock Ledger</h2>
+
+<table>
+
+<thead>
+
+<tr>
+
+<th>Code</th>
+<th>Name</th>
+<th>Qty</th>
+<th>Action</th>
+
+</tr>
+
+</thead>
+
+<tbody id="stockLedger">
+
+</tbody>
+
+</table>
+
+</div>
+
+
+
+<div class="box">
+
+<h2>Trial Balance</h2>
+
+<br>
+
+Debit :
+<span id="debit">
+
+Rs.0
+
+</span>
+
+<br><br>
+
+Credit :
+<span id="credit">
+
+Rs.0
+
+</span>
+
+</div>
+
+</div>
+
+
+
+<script>
+
+window.onload=function(){
+
+loadReports();
+
+}
+
+
+
+function loadReports(){
+
+loadDaily();
+
+loadMonth();
+
+loadTotal();
+
+loadSales();
+
+loadStock();
+
+loadTrial();
+
+}
+
+
+
+function role(){
+
+return localStorage.getItem(
+"userRole"
+)||"Cashier";
+
+}
+
+
+
+/* Daily */
+
+function loadDaily(){
+
+let sales=
+JSON.parse(
+localStorage.getItem(
+"sales"
+))||[];
+
+
+let today=
+new Date().toDateString();
+
+
+let total=0;
+
+
+sales.forEach(s=>{
+
+if(
+
+new Date(
+s.date
+).toDateString()==today
+
+){
+
+total+=
+Number(
+s.total||0
+);
+
+}
+
+});
+
+
+document.getElementById(
+"dailySale"
+).innerHTML=
+"Rs."+total;
+
+}
+
+
+
+/* Month */
+
+function loadMonth(){
+
+let sales=
+JSON.parse(
+localStorage.getItem(
+"sales"
+))||[];
+
+
+let month=
+new Date().getMonth();
+
+
+let total=0;
+
+
+sales.forEach(s=>{
+
+if(
+
+new Date(
+s.date
+).getMonth()==month
+
+){
+
+total+=
+Number(
+s.total||0
+);
+
+}
+
+});
+
+
+document.getElementById(
+"monthSale"
+).innerHTML=
+"Rs."+total;
+
+}
+
+
+
+/* Total */
+
+function loadTotal(){
+
+let sales=
+JSON.parse(
+localStorage.getItem(
+"sales"
+))||[];
+
+
+let total=0;
+
+
+sales.forEach(s=>{
+
+total+=
+Number(
+s.total||0
+);
+
+});
+
+
+document.getElementById(
+"totalSale"
+).innerHTML=
+"Rs."+total;
+
+}
+
+
+
+/* Sales History */
+
+function loadSales(){
+
+let sales=
+JSON.parse(
+localStorage.getItem(
+"sales"
+))||[];
+
+
+let html="";
+
+
+sales.forEach((s,index)=>{
+
+
+html+=`
+
+<tr>
+
+<td>${s.invoice||""}</td>
+
+<td>${s.customer||"Walk In"}</td>
+
+<td>Rs.${s.total||0}</td>
+
+<td>${s.date||""}</td>
+
+<td>
+
+${adminDelete(
+index,
+"sale"
+)}
+
+</td>
+
+</tr>
+
+`;
+
+});
+
+
+document.getElementById(
+"saleHistory"
+).innerHTML=html;
+
+}
+
+
+
+/* Stock */
+
+function loadStock(){
+
+let products=
+JSON.parse(
+localStorage.getItem(
+"products"
+))||[];
+
+
+let html="";
+
+
+products.forEach((p,index)=>{
+
+html+=`
+
+<tr>
+
+<td>${p.code}</td>
+
+<td>${p.name}</td>
+
+<td>${p.qty||0}</td>
+
+<td>
+
+${adminDelete(
+index,
+"product"
+)}
+
+</td>
+
+</tr>
+
+`;
+
+});
+
+
+document.getElementById(
+"stockLedger"
+).innerHTML=html;
+
+}
+
+
+
+/* Trial Balance */
+
+function loadTrial(){
+
+let sales=
+JSON.parse(
+localStorage.getItem(
+"sales"
+))||[];
+
+
+let credit=0;
+
+
+sales.forEach(s=>{
+
+credit+=
+Number(
+s.total||0
+);
+
+});
+
+
+document.getElementById(
+"credit"
+).innerHTML=
+"Rs."+credit;
+
+
+document.getElementById(
+"debit"
+).innerHTML=
+"Rs.0";
+
+}
+
+
+
+/* ADMIN ONLY */
+
+function adminDelete(index,type){
+
+if(
+role()!="Admin"
+){
+
+return "View";
+
+}
+
+
+return`
+
+<button
+class="deleteBtn"
+onclick="
+deleteData(
+${index},
+'${type}'
+)
+">
+
+Delete
+
+</button>
+
+`;
+
+}
+
+
+
+function deleteData(index,type){
+
+if(
+!confirm(
+"Delete?"
+)
+)return;
+
+
+let data=
+JSON.parse(
+localStorage.getItem(
+type=="sale"
+?
+"sales"
+:
+"products"
+)
+)||[];
+
+
+data.splice(
+index,
+1
+);
+
+
+localStorage.setItem(
+
+type=="sale"
+?
+"sales"
+:
+"products",
+
+JSON.stringify(data)
+
+);
+
+
+loadReports();
+
+}
+
+</script>
+
+</body>
+</html>
